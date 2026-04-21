@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CleanSpace — See it. Report it. Earn it.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --bg:#050c18;
+  --surface:#0d1625;
+  --surface-2:#131f30;
+  --green:#00e676;
+  --green-dim:#00c853;
+  --cyan:#00e5ff;
+  --yellow:#ffd740;
+  --red:#ff5252;
+  --text:#eef2f7;
+  --muted:#5a7a9a;
+  --glass:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.07);
+  --card-shadow:0 8px 40px rgba(0,0,0,0.4);
+  --green-glow:0 0 40px rgba(0,230,118,0.2);
+  --cyan-glow:0 0 40px rgba(0,229,255,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
+  overflow-x:hidden;
+  line-height:1.5;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--green);border-radius:4px;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 40px;
+  background:rgba(5,12,24,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-size:22px;font-weight:800;letter-spacing:-0.5px;
+  background:linear-gradient(135deg,var(--green),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.nav-coin{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,215,64,0.1);
+  border:1px solid rgba(255,215,64,0.25);
+  border-radius:50px;padding:8px 18px;
+  font-weight:700;font-size:15px;color:var(--yellow);
+  transition:all 0.3s;
+}
+.nav-coin span{font-size:20px;}
+.coin-bump{animation:bump 0.4s ease;}
+@keyframes bump{0%,100%{transform:scale(1);}50%{transform:scale(1.3);}}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:100px 24px 60px;
+  position:relative;overflow:hidden;
+}
+#heroBg{position:absolute;inset:0;z-index:0;}
+.hero-content{position:relative;z-index:1;}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.25);
+  border-radius:50px;padding:6px 16px;font-size:12px;
+  font-weight:600;color:var(--green);letter-spacing:0.1em;
+  text-transform:uppercase;margin-bottom:32px;
+}
+.hero-title{
+  font-size:clamp(52px,10vw,96px);
+  font-weight:800;letter-spacing:-3px;line-height:1;
+  background:linear-gradient(135deg,#fff 0%,var(--green) 50%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;margin-bottom:20px;
+}
+.hero-sub{
+  font-size:clamp(16px,2.5vw,22px);color:var(--muted);
+  margin-bottom:48px;font-weight:500;
+}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--green);color:#050c18;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:16px;font-weight:700;
+  padding:16px 36px;border-radius:50px;border:none;
+  cursor:pointer;animation:pulseGlow 2.5s infinite;
+  text-decoration:none;transition:transform 0.2s;
+}
+.hero-cta:hover{transform:translateY(-2px);}
+@keyframes pulseGlow{
+  0%,100%{box-shadow:0 0 20px rgba(0,230,118,0.4);}
+  50%{box-shadow:0 0 50px rgba(0,230,118,0.8),0 0 80px rgba(0,230,118,0.3);}
+}
+.bounce-arrow{
+  position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+  font-size:28px;animation:bounce 1.8s infinite;color:var(--muted);z-index:1;
+}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(12px);}}
+
+/* ── SECTIONS ── */
+section{padding:100px 40px;max-width:1200px;margin:0 auto;}
+.section-label{
+  display:block;font-size:11px;font-weight:700;
+  letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:48px;
+}
+.section-label::before{
+  content:'';display:inline-block;width:24px;height:2px;
+  background:var(--green);vertical-align:middle;margin-right:12px;
+}
+
+/* ── GLASS CARD ── */
+.glass{
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--border);
+  border-radius:20px;
+  box-shadow:var(--card-shadow);
+}
+
+/* ── THE GAP ── */
+#gap{text-align:center;}
+#gapSvg{max-width:100%;overflow:visible;}
+
+/* ── CAMERA MODULE ── */
+#camera{padding-top:80px;}
+.camera-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;
+}
+@media(max-width:768px){.camera-grid{grid-template-columns:1fr;}}
+.phone-frame{display:flex;flex-direction:column;align-items:center;}
+.phone-svg-wrap{position:relative;width:220px;margin:0 auto 20px;}
+#cameraFeed{
+  position:absolute;
+  top:38px;left:12px;
+  width:196px;height:320px;
+  object-fit:cover;border-radius:16px;
+  background:#0d1625;
+}
+.cam-placeholder{
+  position:absolute;top:38px;left:12px;
+  width:196px;height:320px;border-radius:16px;
+  background:var(--surface-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;color:var(--muted);font-size:13px;
+}
+.cam-placeholder svg{opacity:0.4;}
+.conf-wrap{width:220px;}
+.conf-label{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.conf-track{height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;}
+.conf-fill{height:100%;width:0%;border-radius:3px;transition:width 1.2s ease;background:linear-gradient(90deg,var(--green),var(--cyan));}
+.conf-pct{font-size:13px;color:var(--muted);margin-top:6px;font-family:'DM Mono',monospace;}
+
+.cam-controls{display:flex;flex-direction:column;gap:16px;padding:28px;}
+.zone-select{
+  background:var(--surface-2);color:var(--text);
+  border:1px solid var(--border);border-radius:12px;
+  padding:12px 16px;font-family:'Space Grotesk',sans-serif;
+  font-size:14px;font-weight:600;width:100%;cursor:pointer;
+  outline:none;
+}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 24px;border-radius:14px;border:none;
+  font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;width:100%;
+}
+.btn-green{background:var(--green);color:#050c18;}
+.btn-green:hover{background:var(--green-dim);transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--cyan);border:1px solid rgba(0,229,255,0.3);}
+.btn-outline:hover{background:rgba(0,229,255,0.08);}
+.btn-yellow{background:var(--yellow);color:#050c18;}
+.btn-yellow:hover{background:#ffca28;}
+.btn[hidden]{display:none!important;}
+
+.result-card{padding:24px;margin-top:4px;transition:all 0.4s;}
+.result-detected{
+  border-color:rgba(0,230,118,0.4)!important;
+  box-shadow:0 0 30px rgba(0,230,118,0.15)!important;
+}
+.result-low{border-color:rgba(255,215,64,0.4)!important;}
+.result-badge{
+  font-size:18px;font-weight:800;margin-bottom:12px;letter-spacing:-0.3px;
+}
+.badge-green{color:var(--green);}
+.badge-yellow{color:var(--yellow);}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.tag{
+  padding:4px 12px;border-radius:50px;font-size:12px;font-weight:600;
+  background:rgba(0,230,118,0.12);color:var(--green);
+  border:1px solid rgba(0,230,118,0.2);
+}
+
+/* ── ZONE MAP ── */
+.zone-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+@media(max-width:900px){.zone-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.zone-grid{grid-template-columns:1fr;}}
+.zone-card{
+  padding:24px;cursor:pointer;
+  transition:all 0.25s;position:relative;overflow:hidden;
+}
+.zone-card:hover{transform:translateY(-4px);border-color:rgba(0,230,118,0.3)!important;}
+.zone-icon{font-size:36px;margin-bottom:12px;display:block;}
+.zone-name{font-size:14px;font-weight:700;margin-bottom:16px;}
+.zone-bar-track{height:4px;background:rgba(255,255,255,0.08);border-radius:2px;margin-bottom:10px;}
+.zone-bar-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+.zone-status{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  padding:4px 10px;border-radius:50px;
+}
+.status-critical{background:rgba(255,82,82,0.15);color:var(--red);border:1px solid rgba(255,82,82,0.3);}
+.status-moderate{background:rgba(255,215,64,0.12);color:var(--yellow);border:1px solid rgba(255,215,64,0.25);}
+.status-clean{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2);}
+
+/* ── MODAL ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:2000;
+  background:rgba(5,12,24,0.85);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:24px;
+}
+.modal-overlay.open{display:flex;}
+.modal-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:32px;max-width:480px;width:100%;
+  max-height:80vh;overflow-y:auto;position:relative;
+}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:50%;width:36px;height:36px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--muted);font-size:18px;
+  transition:all 0.2s;
+}
+.modal-close:hover{color:var(--text);background:var(--glass);}
+.modal-zone-icon{font-size:48px;display:block;margin-bottom:8px;}
+.modal-zone-name{font-size:22px;font-weight:800;margin-bottom:24px;}
+.report-row{
+  padding:12px;margin-bottom:8px;border-radius:12px;
+  background:var(--surface-2);font-size:13px;
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+}
+.report-time{color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;}
+.report-conf{color:var(--cyan);font-weight:700;}
+.no-reports{text-align:center;color:var(--muted);padding:32px;font-size:15px;}
+
+/* ── WALLET ── */
+#wallet{text-align:center;}
+.wallet-card{
+  max-width:520px;margin:0 auto;padding:48px 40px;
+  box-shadow:0 0 80px rgba(255,215,64,0.12)!important;
+}
+.wallet-balance{
+  font-size:72px;font-weight:800;color:var(--yellow);
+  letter-spacing:-3px;line-height:1;margin-bottom:6px;
+  font-family:'DM Mono',monospace;
+}
+.wallet-label{font-size:13px;color:var(--muted);margin-bottom:32px;letter-spacing:0.1em;text-transform:uppercase;}
+.tier-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:10px 24px;border-radius:50px;margin-bottom:20px;
+  font-weight:700;font-size:16px;
+}
+.tier-progress-label{
+  display:flex;justify-content:space-between;
+  font-size:12px;color:var(--muted);margin-bottom:8px;
+}
+.tier-track{height:8px;background:rgba(255,255,255,0.08);border-radius:4px;margin-bottom:28px;}
+.tier-fill{height:100%;border-radius:4px;transition:width 1.2s ease;}
+.earn-flow{
+  display:flex;align-items:center;justify-content:center;
+  gap:4px;margin-bottom:36px;padding:20px;
+  background:var(--surface-2);border-radius:16px;
+}
+.earn-step{text-align:center;padding:0 8px;}
+.earn-icon{font-size:24px;display:block;margin-bottom:4px;}
+.earn-word{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+.earn-arrow{color:var(--muted);font-size:14px;margin-bottom:12px;}
+.redeem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+@media(max-width:600px){.redeem-grid{grid-template-columns:1fr;}}
+.redeem-card{
+  padding:20px 12px;border-radius:16px;text-align:center;
+  position:relative;overflow:hidden;cursor:pointer;
+  transition:all 0.25s;
+}
+.redeem-card.locked{opacity:0.45;}
+.redeem-card:not(.locked):hover{transform:translateY(-3px);}
+.redeem-icon{font-size:28px;display:block;margin-bottom:8px;}
+.redeem-cost{font-size:13px;font-weight:700;color:var(--yellow);margin-bottom:8px;}
+.redeem-name{font-size:11px;color:var(--muted);}
+.lock-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(5,12,24,0.5);font-size:20px;border-radius:16px;
+}
+
+/* ── LEADERBOARD ── */
+.lb-table{width:100%;border-collapse:collapse;}
+.lb-header{display:grid;grid-template-columns:40px 44px 1fr 80px 50px;
+  gap:12px;padding:0 20px 12px;
+  font-size:11px;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);}
+.lb-row{
+  display:grid;grid-template-columns:40px 44px 1fr 80px 50px;
+  gap:12px;align-items:center;
+  padding:14px 20px;border-radius:14px;margin-bottom:6px;
+  background:var(--surface-2);transition:all 0.2s;
+}
+.lb-row:hover{background:rgba(255,255,255,0.05);}
+.lb-row.is-you{
+  background:rgba(0,229,255,0.06);
+  border:1px solid rgba(0,229,255,0.2);
+}
+.lb-rank{font-weight:800;font-family:'DM Mono',monospace;font-size:15px;}
+.rank-1{color:var(--yellow);}
+.rank-2{color:#c0c0c0;}
+.rank-3{color:#cd7f32;}
+.lb-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--surface);display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+}
+.lb-name{font-weight:600;font-size:14px;}
+.you-tag{
+  font-size:9px;font-weight:700;color:var(--cyan);
+  border:1px solid rgba(0,229,255,0.4);border-radius:4px;
+  padding:2px 5px;margin-left:6px;vertical-align:middle;
+}
+.lb-coins{font-weight:700;color:var(--yellow);font-family:'DM Mono',monospace;}
+.lb-badge{font-size:18px;text-align:center;}
+@media(max-width:600px){
+  .lb-header,.lb-row{grid-template-columns:32px 36px 1fr 64px;}
+  .lb-badge{display:none;}
+}
+
+/* ── IMPACT ── */
+.stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px;}
+@media(max-width:700px){.stat-cards{grid-template-columns:1fr;}}
+.stat-card{padding:28px;text-align:center;}
+.stat-icon{font-size:32px;display:block;margin-bottom:12px;}
+.stat-val{font-size:40px;font-weight:800;font-family:'DM Mono',monospace;letter-spacing:-2px;}
+.stat-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;margin-top:4px;}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+@media(max-width:700px){.charts-grid{grid-template-columns:1fr;}}
+.chart-card{padding:24px;}
+.chart-title{font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);margin-bottom:20px;text-align:center;}
+
+/* ── HOW IT WORKS ── */
+#how{text-align:center;}
+.how-flow{
+  display:flex;align-items:center;justify-content:center;
+  flex-wrap:wrap;gap:0;margin-top:8px;
+}
+.how-step{text-align:center;padding:0 8px;}
+.how-icon{
+  width:72px;height:72px;border-radius:50%;margin:0 auto 12px;
+  background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.2);
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  transition:all 0.3s;
+}
+.how-step:hover .how-icon{
+  background:rgba(0,230,118,0.15);
+  box-shadow:0 0 30px rgba(0,230,118,0.3);
+  transform:translateY(-4px);
+}
+.how-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);}
+.how-arrow{font-size:20px;color:var(--muted);margin:0 4px;padding-bottom:24px;}
+@media(max-width:600px){
+  .how-flow{flex-direction:column;}
+  .how-arrow{transform:rotate(90deg);}
+}
+
+/* ── FOOTER ── */
+footer{
+  background:#030810;border-top:1px solid var(--border);
+  padding:48px 40px;text-align:center;
+}
+.footer-logo{
+  font-size:26px;font-weight:800;
+  background:linear-gradient(135deg,var(--green),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;margin-bottom:12px;
+}
+.footer-tagline{font-size:14px;color:var(--muted);margin-bottom:24px;}
+.footer-icons{display:flex;justify-content:center;gap:24px;margin-bottom:24px;}
+.footer-icons a{color:var(--muted);transition:color 0.2s;}
+.footer-icons a:hover{color:var(--green);}
+.footer-copy{font-size:12px;color:rgba(90,122,154,0.5);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:28px;right:28px;z-index:9999;
+  padding:14px 24px;border-radius:14px;
+  font-weight:700;font-size:14px;
+  transform:translateX(120%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  max-width:300px;box-shadow:0 8px 30px rgba(0,0,0,0.4);
+}
+.toast.show{transform:translateX(0);}
+.toast-success{background:var(--green);color:#050c18;}
+.toast-warning{background:var(--yellow);color:#050c18;}
+.toast-error{background:var(--red);color:#fff;}
+
+/* ── COIN FLY ── */
+.coin-fly{
+  position:fixed;font-size:22px;pointer-events:none;z-index:9999;
+  animation:coinFly 0.9s ease-in forwards;
+}
+@keyframes coinFly{
+  0%{transform:translate(0,0) scale(1);opacity:1;}
+  100%{transform:translate(var(--tx),var(--ty)) scale(0.2);opacity:0;}
+}
+
+/* ── ANIMATE ON SCROLL ── */
+.animate{opacity:0;transform:translateY(28px);transition:opacity 0.65s ease,transform 0.65s ease;}
+.animate.visible{opacity:1;transform:translateY(0);}
+.animate-left{opacity:0;transform:translateX(-30px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.animate-left.visible{opacity:1;transform:translateX(0);}
+
+/* ── HERO SVG PARTICLES ── */
+.trash-particle{animation:trashFade 2.5s ease forwards;}
+@keyframes trashFade{0%{opacity:0.8;transform:translateY(0);}100%{opacity:0;transform:translateY(-40px);}}
+
+/* ── RESPONSIVE TWEAKS ── */
+@media(max-width:768px){
+  nav{padding:12px 20px;}
+  section{padding:60px 20px;}
+  .hero-sub{font-size:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌿 CleanSpace</div>
+  <div class="nav-coin" id="navCoin">
+    <span>🪙</span>
+    <span id="coinCount">0</span> Coins
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <svg id="heroBg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <!-- City skyline -->
+    <rect x="0" y="400" width="1200" height="200" fill="#0a1520" opacity="0.6"/>
+    <rect x="50" y="320" width="80" height="280" fill="#0d1a2e" rx="4"/>
+    <rect x="160" y="260" width="110" height="340" fill="#0d1a2e" rx="4"/>
+    <rect x="300" y="300" width="70" height="300" fill="#091525" rx="4"/>
+    <rect x="400" y="240" width="140" height="360" fill="#0d1a2e" rx="4"/>
+    <rect x="570" y="280" width="90" height="320" fill="#091525" rx="4"/>
+    <rect x="690" y="220" width="120" height="380" fill="#0d1a2e" rx="4"/>
+    <rect x="840" y="270" width="85" height="330" fill="#091525" rx="4"/>
+    <rect x="960" y="250" width="130" height="350" fill="#0d1a2e" rx="4"/>
+    <rect x="1110" y="310" width="90" height="290" fill="#091525" rx="4"/>
+    <!-- Building windows -->
+    <rect x="175" y="280" width="12" height="12" fill="rgba(0,230,118,0.3)" rx="2"/>
+    <rect x="198" y="280" width="12" height="12" fill="rgba(0,230,118,0.2)" rx="2"/>
+    <rect x="175" y="305" width="12" height="12" fill="rgba(0,229,255,0.2)" rx="2"/>
+    <rect x="415" y="260" width="16" height="16" fill="rgba(0,230,118,0.25)" rx="2"/>
+    <rect x="445" y="260" width="16" height="16" fill="rgba(0,229,255,0.15)" rx="2"/>
+    <rect x="700" y="240" width="14" height="14" fill="rgba(0,230,118,0.3)" rx="2"/>
+    <rect x="728" y="240" width="14" height="14" fill="rgba(0,230,118,0.15)" rx="2"/>
+    <!-- Grid lines -->
+    <line x1="0" y1="200" x2="1200" y2="200" stroke="rgba(0,230,118,0.05)" stroke-width="1"/>
+    <line x1="0" y1="400" x2="1200" y2="400" stroke="rgba(0,230,118,0.05)" stroke-width="1"/>
+    <!-- Trash particles -->
+    <text class="trash-particle" x="200" y="180" font-size="20" style="animation-delay:0.2s">🗑️</text>
+    <text class="trash-particle" x="380" y="150" font-size="16" style="animation-delay:0.5s">🗑️</text>
+    <text class="trash-particle" x="560" y="190" font-size="18" style="animation-delay:0.8s">🗑️</text>
+    <text class="trash-particle" x="740" y="160" font-size="14" style="animation-delay:1.1s">🗑️</text>
+    <text class="trash-particle" x="920" y="170" font-size="20" style="animation-delay:0.3s">🗑️</text>
+    <text class="trash-particle" x="100" y="200" font-size="14" style="animation-delay:0.7s">🗑️</text>
+    <text class="trash-particle" x="1050" y="200" font-size="16" style="animation-delay:1.4s">🗑️</text>
+    <text class="trash-particle" x="650" y="140" font-size="12" style="animation-delay:0.9s">🗑️</text>
+    <!-- Glow -->
+    <radialGradient id="heroGlow" cx="50%" cy="100%" r="50%">
+      <stop offset="0%" stop-color="rgba(0,230,118,0.12)"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+    <rect x="0" y="0" width="1200" height="600" fill="url(#heroGlow)"/>
+  </svg>
+
+  <div class="hero-content">
+    <div class="hero-tag">🌍 Civic Tech Platform</div>
+    <h1 class="hero-title">CleanSpace</h1>
+    <p class="hero-sub">See it. Report it. Earn it.</p>
+    <button class="hero-cta" onclick="document.getElementById('camera').scrollIntoView({behavior:'smooth'})">
+      📸 Start Reporting
+    </button>
+  </div>
+  <div class="bounce-arrow">↓</div>
+</section>
+
+<!-- THE GAP -->
+<section id="gap" style="max-width:1200px;margin:0 auto;">
+  <span class="section-label">The Gap</span>
+  <div class="animate">
+    <svg id="gapSvg" viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:900px;">
+      <defs>
+        <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#ff5252"/>
+        </marker>
+        <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#00e676"/>
+        </marker>
+      </defs>
+      <!-- Row 1: Problem -->
+      <!-- Node 1 -->
+      <circle cx="80" cy="80" r="48" fill="rgba(255,82,82,0.08)" stroke="#ff5252" stroke-width="1.5"/>
+      <text x="80" y="88" text-anchor="middle" font-size="28">🏙️</text>
+      <text x="80" y="148" text-anchor="middle" fill="#5a7a9a" font-size="11" font-family="Space Grotesk">Dirty Space</text>
+      <!-- Cross 1 -->
+      <text x="195" y="74" fill="#ff5252" font-size="16" font-weight="700">✗</text>
+      <!-- Arrow 1 -->
+      <line x1="132" y1="80" x2="258" y2="80" stroke="#ff5252" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arrowRed)" class="gap-line"/>
+      <!-- Node 2 -->
+      <circle cx="310" cy="80" r="48" fill="rgba(255,82,82,0.08)" stroke="#ff5252" stroke-width="1.5"/>
+      <text x="310" y="88" text-anchor="middle" font-size="28">👁️</text>
+      <text x="310" y="148" text-anchor="middle" fill="#5a7a9a" font-size="11" font-family="Space Grotesk">Seen</text>
+      <!-- Cross 2 -->
+      <text x="425" y="74" fill="#ff5252" font-size="16" font-weight="700">✗</text>
+      <!-- Arrow 2 -->
+      <line x1="362" y1="80" x2="488" y2="80" stroke="#ff5252" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arrowRed)" class="gap-line"/>
+      <!-- Node 3 -->
+      <circle cx="540" cy="80" r="48" fill="rgba(255,82,82,0.08)" stroke="#ff5252" stroke-width="1.5"/>
+      <text x="540" y="88" text-anchor="middle" font-size="28">📵</text>
+      <text x="540" y="148" text-anchor="middle" fill="#5a7a9a" font-size="11" font-family="Space Grotesk">Ignored</text>
+      <!-- Down arrow -->
+      <line x1="540" y1="132" x2="540" y2="178" stroke="#00e676" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowGreen)" class="gap-line"/>
+      <text x="555" y="162" fill="#00e676" font-size="10" font-family="Space Grotesk">CleanSpace ↓</text>
+      <!-- Row 2: Solution -->
+      <!-- Arrow back 2 -->
+      <line x1="488" y1="200" x2="362" y2="200" stroke="#00e676" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arrowGreen)" class="gap-line"/>
+      <!-- Node 4 solution -->
+      <circle cx="540" cy="200" r="48" fill="rgba(0,230,118,0.08)" stroke="#00e676" stroke-width="1.5"/>
+      <text x="540" y="208" text-anchor="middle" font-size="28">📸</text>
+      <text x="540" y="264" text-anchor="middle" fill="#5a7a9a" font-size="11" font-family="Space Grotesk">Reported</text>
+      <!-- Arrow back 1 -->
+      <line x1="258" y1="200" x2="132" y2="200" stroke="#00e676" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arrowGreen)" class="gap-line"/>
+      <!-- Node 5 verified -->
+      <circle cx="310" cy="200" r="48" fill="rgba(0,230,118,0.08)" stroke="#00e676" stroke-width="1.5"/>
+      <text x="310" y="208" text-anchor="middle" font-size="28">✅</text>
+      <text x="310" y="264" text-anchor="middle" fill="#5a7a9a" font-size="11" font-family="Space Grotesk">Verified</text>
+      <!-- Node 6 rewarded -->
+      <circle cx="80" cy="200" r="48" fill="rgba(255,215,64,0.08)" stroke="#ffd740" stroke-width="1.5"/>
+      <text x="80" y="208" text-anchor="middle" font-size="28">🪙</text>
+      <text x="80" y="264" text-anchor="middle" fill="#5a7a9a" font-size="11" font-family="Space Grotesk">Rewarded</text>
+    </svg>
+  </div>
+</section>
+
+<!-- NANO BANANA CAMERA -->
+<section id="camera" style="max-width:1200px;margin:0 auto;">
+  <span class="section-label">Nano Banana Lens 📸</span>
+  <p style="color:var(--muted);font-size:15px;margin-bottom:36px;">Point. Detect. Report.</p>
+
+  <div class="camera-grid animate">
+    <!-- Phone frame -->
+    <div class="phone-frame">
+      <div class="phone-svg-wrap">
+        <svg viewBox="0 0 220 420" width="220" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="216" height="416" rx="30" fill="#0d1625" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+          <rect x="80" y="8" width="60" height="14" rx="7" fill="#050c18"/>
+          <rect x="12" y="36" width="196" height="340" rx="18" fill="#050c18"/>
+        </svg>
+        <video id="cameraFeed" autoplay playsinline style="display:none;"></video>
+        <div class="cam-placeholder" id="camPlaceholder">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Open Camera to Start
+        </div>
+      </div>
+      <div class="conf-wrap">
+        <div class="conf-label">AI Confidence</div>
+        <div class="conf-track"><div class="conf-fill" id="confFill"></div></div>
+        <div class="conf-pct" id="confPct">—</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="glass cam-controls">
+      <select class="zone-select" id="zoneSelect">
+        <option value="school">🏫 School Zone</option>
+        <option value="street">🛣️ Main Street</option>
+        <option value="park">🌳 City Park</option>
+        <option value="market">🏪 Market Area</option>
+        <option value="colony">🏠 Colony</option>
+      </select>
+
+      <button class="btn btn-green" id="openCamBtn" onclick="NanoBanana.openCamera()">
+        📷 Open Camera
+      </button>
+      <button class="btn btn-outline" id="captureBtn" hidden onclick="doCapture()">
+        ⚡ Capture
+      </button>
+      <button class="btn btn-outline" id="retakeBtn" hidden onclick="doRetake()">
+        🔁 Retake
+      </button>
+
+      <div class="glass result-card" id="resultCard" style="display:none;">
+        <div class="result-badge" id="resultBadge"></div>
+        <div id="resultTags" class="tags"></div>
+        <button class="btn btn-green" id="submitBtn" style="display:none;margin-top:8px;" onclick="doSubmit()">
+          ✅ Submit Report
+        </button>
+        <button class="btn btn-yellow" id="retakeBtn2" style="display:none;margin-top:8px;" onclick="doRetake()">
+          🔁 Retake Photo
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONE MAP -->
+<section id="zones" style="max-width:1200px;margin:0 auto;">
+  <span class="section-label">Zone Status 🗺️</span>
+  <div class="zone-grid" id="zoneGrid"></div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="zoneModal">
+  <div class="modal-box glass">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <span class="modal-zone-icon" id="modalIcon"></span>
+    <div class="modal-zone-name" id="modalName"></div>
+    <div id="modalReports"></div>
+  </div>
+</div>
+
+<!-- WALLET -->
+<section id="wallet" style="max-width:1200px;margin:0 auto;">
+  <span class="section-label">Your Coins 🪙</span>
+  <div class="glass wallet-card animate">
+    <div class="wallet-balance" id="walletBalance">0</div>
+    <div class="wallet-label">Total Coins Earned</div>
+
+    <div class="tier-badge" id="tierBadge"></div>
+    <div class="tier-progress-label">
+      <span id="tierFrom"></span><span id="tierTo"></span>
+    </div>
+    <div class="tier-track"><div class="tier-fill" id="tierFill"></div></div>
+
+    <div class="earn-flow">
+      <div class="earn-step"><span class="earn-icon">📸</span><span class="earn-word">Photo</span></div>
+      <div class="earn-arrow">→</div>
+      <div class="earn-step"><span class="earn-icon">🤖</span><span class="earn-word">AI Check</span></div>
+      <div class="earn-arrow">→</div>
+      <div class="earn-step"><span class="earn-icon">✅</span><span class="earn-word">Verified</span></div>
+      <div class="earn-arrow">→</div>
+      <div class="earn-step"><span class="earn-icon">🪙</span><span class="earn-word">+10 Coins</span></div>
+    </div>
+
+    <div class="redeem-grid">
+      <div class="glass redeem-card" id="redeem1" onclick="doRedeem(50,'Community Badge')">
+        <span class="redeem-icon">🎟️</span>
+        <div class="redeem-cost">50 🪙</div>
+        <div class="redeem-name">Community Badge</div>
+      </div>
+      <div class="glass redeem-card" id="redeem2" onclick="doRedeem(100,'NGO Credit')">
+        <span class="redeem-icon">🤝</span>
+        <div class="redeem-cost">100 🪙</div>
+        <div class="redeem-name">NGO Credit</div>
+      </div>
+      <div class="glass redeem-card" id="redeem3" onclick="doRedeem(200,'CleanSpace Kit')">
+        <span class="redeem-icon">🧹</span>
+        <div class="redeem-cost">200 🪙</div>
+        <div class="redeem-name">CleanSpace Kit</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard" style="max-width:1200px;margin:0 auto;">
+  <span class="section-label">Top Reporters 🏆</span>
+  <div class="glass" style="padding:24px;" id="lbWrap">
+    <div class="lb-header">
+      <span>#</span><span>👤</span><span>Name</span><span>🪙 Coins</span><span>Badge</span>
+    </div>
+    <div id="lbRows"></div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact" style="max-width:1200px;margin:0 auto;">
+  <span class="section-label">Impact 📊</span>
+  <div class="stat-cards">
+    <div class="glass stat-card animate">
+      <span class="stat-icon">🗑️</span>
+      <div class="stat-val" id="statReports">0</div>
+      <div class="stat-lbl">Reports Filed</div>
+    </div>
+    <div class="glass stat-card animate" style="transition-delay:0.1s">
+      <span class="stat-icon">📍</span>
+      <div class="stat-val" id="statZones">0</div>
+      <div class="stat-lbl">Zones Active</div>
+    </div>
+    <div class="glass stat-card animate" style="transition-delay:0.2s">
+      <span class="stat-icon">🪙</span>
+      <div class="stat-val" id="statCoins">0</div>
+      <div class="stat-lbl">Coins Rewarded</div>
+    </div>
+  </div>
+  <div class="charts-grid">
+    <div class="glass chart-card animate">
+      <div class="chart-title">Reports by Zone</div>
+      <canvas id="zoneChart" height="220"></canvas>
+    </div>
+    <div class="glass chart-card animate" style="transition-delay:0.15s">
+      <div class="chart-title">7-Day Trend</div>
+      <canvas id="trendChart" height="220"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="max-width:1200px;margin:0 auto;">
+  <span class="section-label">How It Works</span>
+  <div class="how-flow animate">
+    <div class="how-step">
+      <div class="how-icon">📱</div>
+      <div class="how-label">Open App</div>
+    </div>
+    <div class="how-arrow">→</div>
+    <div class="how-step">
+      <div class="how-icon">📸</div>
+      <div class="how-label">Nano Scan</div>
+    </div>
+    <div class="how-arrow">→</div>
+    <div class="how-step">
+      <div class="how-icon">🤖</div>
+      <div class="how-label">AI Detects</div>
+    </div>
+    <div class="how-arrow">→</div>
+    <div class="how-step">
+      <div class="how-icon">🪙</div>
+      <div class="how-label">Earn Coins</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🌿 CleanSpace</div>
+  <div class="footer-tagline">Built for cleaner cities. Powered by people.</div>
+  <div class="footer-icons">
+    <a href="https://github.com" target="_blank" aria-label="GitHub">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+    </a>
+    <a href="#" aria-label="Community">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </a>
+    <a href="#" aria-label="About">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </a>
+  </div>
+  <div class="footer-copy">© 2025 CleanSpace — All rights reserved</div>
+</footer>
+
+<script>
+// ── LOCAL STORAGE KEYS ──
+const KEYS = { coins:'cs_coins', reports:'cs_reports' };
+const ZONES = [
+  {id:'school', icon:'🏫', name:'School Zone', seed:7},
+  {id:'street', icon:'🛣️', name:'Main Street',  seed:12},
+  {id:'park',   icon:'🌳', name:'City Park',    seed:3},
+  {id:'market', icon:'🏪', name:'Market Area',  seed:9}
+];
+const SEED_USERS = [
+  {name:'CleanHero',  coins:340, badge:'🏆', avatar:'🧑'},
+  {name:'GreenStar',  coins:220, badge:'🌳', avatar:'👩'},
+  {name:'EcoWarrior', coins:180, badge:'🌳', avatar:'🧔'},
+  {name:'ParkGuard',  coins:95,  badge:'🌿', avatar:'👧'},
+  {name:'YoungClean', coins:60,  badge:'🌿', avatar:'👦'}
+];
+const TIERS = [
+  {max:50,       label:'Sprout',  icon:'🌱', color:'#00e676'},
+  {max:150,      label:'Cleaner', icon:'🌿', color:'#00e5ff'},
+  {max:300,      label:'Guardian',icon:'🌳', color:'#448aff'},
+  {max:Infinity, label:'Hero',    icon:'🏆', color:'#ffd740'}
+];
+
+// ── HELPERS ──
+function getReports(){ return JSON.parse(localStorage.getItem(KEYS.reports)||'[]'); }
+function saveReports(r){ localStorage.setItem(KEYS.reports,JSON.stringify(r)); }
+function getCoins(){ return parseInt(localStorage.getItem(KEYS.coins)||'0'); }
+function saveCoins(n){ localStorage.setItem(KEYS.coins,String(n)); }
+function timeAgo(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return s+'s ago';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+function getZoneCount(zoneId){
+  const zone=ZONES.find(z=>z.id===zoneId);
+  const real=getReports().filter(r=>r.zone===zoneId).length;
+  return (zone?.seed||0)+real;
+}
+
+// ── WALLET SYSTEM ──
+const WalletSystem = {
+  addCoins(amount){
+    const now=getCoins(), next=now+amount;
+    saveCoins(next);
+    this.animateCount(now,next);
+    this.updateTier(next);
+    document.getElementById('coinCount').textContent=next;
+    document.getElementById('navCoin').classList.add('coin-bump');
+    setTimeout(()=>document.getElementById('navCoin').classList.remove('coin-bump'),400);
+    updateRedeemCards(next);
+  },
+  animateCount(from,to){
+    const el=document.getElementById('walletBalance');
+    const dur=900, t0=performance.now();
+    const tick=now=>{
+      const p=Math.min((now-t0)/dur,1);
+      el.textContent=Math.round(from+(to-from)*p);
+      if(p<1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  },
+  updateTier(coins){
+    const tier=TIERS.find(t=>coins<=t.max);
+    const nextTier=TIERS[TIERS.indexOf(tier)+1];
+    const el=document.getElementById('tierBadge');
+    el.textContent=tier.icon+' '+tier.label;
+    el.style.background=`${tier.color}18`;
+    el.style.border=`1px solid ${tier.color}40`;
+    el.style.color=tier.color;
+    el.style.boxShadow=`0 0 20px ${tier.color}30`;
+    const prevMax=TIERS.indexOf(tier)>0?TIERS[TIERS.indexOf(tier)-1].max:0;
+    const progress=nextTier?((coins-prevMax)/(nextTier.max-prevMax)*100):100;
+    document.getElementById('tierFill').style.width=Math.min(progress,100)+'%';
+    document.getElementById('tierFill').style.background=`linear-gradient(90deg,${tier.color},${nextTier?.color||tier.color})`;
+    document.getElementById('tierFrom').textContent=coins+'🪙';
+    document.getElementById('tierTo').textContent=nextTier?(nextTier.max+'🪙 next tier'):'MAX TIER 🏆';
+  }
+};
+
+function updateRedeemCards(coins){
+  [[1,50],[2,100],[3,200]].forEach(([n,cost])=>{
+    const el=document.getElementById('redeem'+n);
+    el.classList.toggle('locked',coins<cost);
+    let lo=el.querySelector('.lock-overlay');
+    if(coins<cost){
+      if(!lo){lo=document.createElement('div');lo.className='lock-overlay';lo.textContent='🔒';el.appendChild(lo);}
+    }else{if(lo) lo.remove();}
+  });
+}
+
+function doRedeem(cost,name){
+  if(getCoins()<cost){showToast('Not enough coins 🔒','warning');return;}
+  const now=getCoins();
+  saveCoins(now-cost);
+  WalletSystem.animateCount(now,now-cost);
+  WalletSystem.updateTier(now-cost);
+  document.getElementById('coinCount').textContent=now-cost;
+  updateRedeemCards(now-cost);
+  showToast('🎉 Redeemed: '+name,'success');
+}
+
+// ── NANO BANANA ──
+const NanoBanana = {
+  stream:null,
+  lastCanvas:null,
+  lastResult:null,
+
+  async openCamera(){
+    try{
+      this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480}});
+      const v=document.getElementById('cameraFeed');
+      v.srcObject=this.stream;
+      v.style.display='block';
+      document.getElementById('camPlaceholder').style.display='none';
+      document.getElementById('openCamBtn').hidden=true;
+      document.getElementById('captureBtn').hidden=false;
+    }catch(e){
+      showToast('⚠️ Camera blocked — allow access','warning');
+    }
+  },
+
+  capture(){
+    const v=document.getElementById('cameraFeed');
+    const c=document.createElement('canvas');
+    c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+    c.getContext('2d').drawImage(v,0,0);
+    return c;
+  },
+
+  analyze(canvas){
+    const ctx=canvas.getContext('2d');
+    const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    let dark=0,total=d.length/4;
+    for(let i=0;i<d.length;i+=4){
+      if((d[i]+d[i+1]+d[i+2])/3<110) dark++;
+    }
+    const base=(dark/total)*280;
+    const noise=Math.random()*30;
+    const confidence=Math.min(100,Math.round(base+noise+45));
+    return{
+      detected:confidence>=60,
+      confidence,
+      tags:confidence>=60?['litter','waste','garbage']:[],
+      timestamp:Date.now()
+    };
+  },
+
+  report(result,zone){
+    const reports=getReports();
+    const entry={...result,zone,id:Date.now(),coins:10};
+    reports.push(entry);
+    saveReports(reports);
+    WalletSystem.addCoins(10);
+    animateCoinFly();
+    showToast('✅ Report Saved! +10 🪙','success');
+    updateZoneCards();
+    updateCharts();
+    updateStats();
+    renderLeaderboard();
+    return entry;
+  }
+};
+
+let capturedCanvas=null,capturedResult=null;
+
+function doCapture(){
+  capturedCanvas=NanoBanana.capture();
+  // Animate confidence bar
+  document.getElementById('confFill').style.width='0%';
+  document.getElementById('confPct').textContent='Analyzing...';
+  setTimeout(()=>{
+    capturedResult=NanoBanana.analyze(capturedCanvas);
+    const pct=capturedResult.confidence;
+    document.getElementById('confFill').style.width=pct+'%';
+    document.getElementById('confPct').textContent=pct+'% Confidence';
+    showResult(capturedResult);
+  },1400);
+  document.getElementById('captureBtn').hidden=true;
+  document.getElementById('retakeBtn').hidden=false;
+}
+
+function showResult(r){
+  const card=document.getElementById('resultCard');
+  const badge=document.getElementById('resultBadge');
+  const tags=document.getElementById('resultTags');
+  const sb=document.getElementById('submitBtn');
+  const rb=document.getElementById('retakeBtn2');
+  card.style.display='block';
+  if(r.detected){
+    card.classList.add('result-detected');card.classList.remove('result-low');
+    badge.className='result-badge badge-green';
+    badge.textContent='🗑️ GARBAGE DETECTED';
+    tags.innerHTML=r.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+    sb.style.display='flex';rb.style.display='none';
+  }else{
+    card.classList.add('result-low');card.classList.remove('result-detected');
+    badge.className='result-badge badge-yellow';
+    badge.textContent='⚠️ LOW CONFIDENCE';
+    tags.innerHTML='';
+    sb.style.display='none';rb.style.display='flex';
+  }
+}
+
+function doRetake(){
+  document.getElementById('resultCard').style.display='none';
+  document.getElementById('captureBtn').hidden=false;
+  document.getElementById('retakeBtn').hidden=true;
+  document.getElementById('confFill').style.width='0%';
+  document.getElementById('confPct').textContent='—';
+  capturedCanvas=null;capturedResult=null;
+}
+
+function doSubmit(){
+  if(!capturedResult) return;
+  const zone=document.getElementById('zoneSelect').value;
+  NanoBanana.report(capturedResult,zone);
+  document.getElementById('resultCard').style.display='none';
+  document.getElementById('captureBtn').hidden=false;
+  document.getElementById('retakeBtn').hidden=true;
+  document.getElementById('confFill').style.width='0%';
+  document.getElementById('confPct').textContent='—';
+  capturedCanvas=null;capturedResult=null;
+}
+
+// ── ZONE CARDS ──
+function getStatus(count){
+  if(count>8) return{label:'CRITICAL',cls:'status-critical',dot:'🔴'};
+  if(count>3) return{label:'MODERATE',cls:'status-moderate',dot:'🟡'};
+  return{label:'CLEAN',cls:'status-clean',dot:'🟢'};
+}
+
+function updateZoneCards(){
+  const grid=document.getElementById('zoneGrid');
+  grid.innerHTML='';
+  ZONES.forEach(z=>{
+    const count=getZoneCount(z.id);
+    const st=getStatus(count);
+    const pct=Math.min(count/15*100,100);
+    const barColor=st.label==='CRITICAL'?'#ff5252':st.label==='MODERATE'?'#ffd740':'#00e676';
+    const card=document.createElement('div');
+    card.className='glass zone-card animate';
+    card.innerHTML=`
+      <span class="zone-icon">${z.icon}</span>
+      <div class="zone-name">${z.name}</div>
+      <div class="zone-bar-track">
+        <div class="zone-bar-fill" style="width:${pct}%;background:${barColor};"></div>
+      </div>
+      <span class="zone-status ${st.cls}">${st.dot} ${st.label}</span>
+    `;
+    card.onclick=()=>openModal(z);
+    grid.appendChild(card);
+    setTimeout(()=>card.classList.add('visible'),50);
+  });
+}
+
+// ── MODAL ──
+function openModal(zone){
+  document.getElementById('modalIcon').textContent=zone.icon;
+  document.getElementById('modalName').textContent=zone.name;
+  const reports=getReports().filter(r=>r.zone===zone.id);
+  const wrap=document.getElementById('modalReports');
+  if(reports.length===0){
+    wrap.innerHTML='<div class="no-reports">🌟 No reports yet — be first!</div>';
+  }else{
+    wrap.innerHTML=reports.slice().reverse().map(r=>`
+      <div class="report-row">
+        <span class="report-time">${timeAgo(r.timestamp)}</span>
+        <span class="report-conf">📊 ${r.confidence}%</span>
+        ${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+      </div>
+    `).join('');
+  }
+  document.getElementById('zoneModal').classList.add('open');
+}
+function closeModal(){document.getElementById('zoneModal').classList.remove('open');}
+document.getElementById('zoneModal').addEventListener('click',function(e){if(e.target===this) closeModal();});
+
+// ── LEADERBOARD ──
+function getTierBadge(coins){return TIERS.find(t=>coins<=t.max).icon;}
+
+function renderLeaderboard(){
+  const userCoins=getCoins();
+  const all=[
+    ...SEED_USERS,
+    {name:'You',coins:userCoins,badge:getTierBadge(userCoins),avatar:'😊',isYou:true}
+  ].sort((a,b)=>b.coins-a.coins);
+
+  const wrap=document.getElementById('lbRows');
+  wrap.innerHTML='';
+  all.forEach((u,i)=>{
+    const row=document.createElement('div');
+    row.className='lb-row animate-left'+(u.isYou?' is-you':'');
+    row.style.transitionDelay=(i*80)+'ms';
+    const rankClass=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';
+    row.innerHTML=`
+      <span class="lb-rank ${rankClass}">${i+1}</span>
+      <div class="lb-avatar">${u.avatar}</div>
+      <div class="lb-name">${u.name}${u.isYou?'<span class="you-tag">YOU</span>':''}</div>
+      <div class="lb-coins">${u.coins}</div>
+      <div class="lb-badge">${u.badge}</div>
+    `;
+    wrap.appendChild(row);
+    setTimeout(()=>row.classList.add('visible'),i*80+50);
+  });
+}
+
+// ── CHARTS ──
+let zoneChartInst=null, trendChartInst=null;
+
+function updateCharts(){
+  const reports=getReports();
+  const zoneCounts=ZONES.map(z=>getZoneCount(z.id));
+
+  // Doughnut
+  if(zoneChartInst) zoneChartInst.destroy();
+  const zCtx=document.getElementById('zoneChart').getContext('2d');
+  zoneChartInst=new Chart(zCtx,{
+    type:'doughnut',
+    data:{
+      labels:ZONES.map(z=>z.name),
+      datasets:[{data:zoneCounts,backgroundColor:['#00e676','#00e5ff','#ffd740','#ff5252'],borderWidth:0,hoverOffset:6}]
+    },
+    options:{
+      plugins:{legend:{labels:{color:'#5a7a9a',font:{family:'Space Grotesk',size:12}}}},
+      cutout:'68%'
+    }
+  });
+
+  // Line chart - 7 days
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const seed=[3,5,4,7,6,9,8];
+  const today=new Date().getDay();
+  const todayReports=reports.filter(r=>{
+    const d=new Date(r.timestamp);
+    return d.toDateString()===new Date().toDateString();
+  }).length;
+  const trendData=[...seed.slice(0,6), seed[6]+todayReports];
+
+  if(trendChartInst) trendChartInst.destroy();
+  const tCtx=document.getElementById('trendChart').getContext('2d');
+  const grad=tCtx.createLinearGradient(0,0,0,200);
+  grad.addColorStop(0,'rgba(0,230,118,0.25)');
+  grad.addColorStop(1,'transparent');
+  trendChartInst=new Chart(tCtx,{
+    type:'line',
+    data:{
+      labels:days,
+      datasets:[{
+        data:trendData,
+        borderColor:'#00e676',
+        backgroundColor:grad,
+        fill:true,tension:0.4,pointRadius:4,
+        pointBackgroundColor:'#00e676',
+        borderWidth:2
+      }]
+    },
+    options:{
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#5a7a9a',font:{family:'DM Mono',size:11}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a7a9a',font:{family:'DM Mono',size:11}}}
+      }
+    }
+  });
+}
+
+// ── STATS ──
+function updateStats(){
+  const reports=getReports();
+  const totalReports=reports.length+ZONES.reduce((a,z)=>a+z.seed,0);
+  const zonesActive=ZONES.filter(z=>getZoneCount(z.id)>0).length;
+  const totalCoins=totalReports*10;
+  animateStat('statReports',totalReports);
+  animateStat('statZones',zonesActive);
+  animateStat('statCoins',totalCoins);
+}
+
+function animateStat(id,to){
+  const el=document.getElementById(id);
+  const from=parseInt(el.textContent)||0;
+  const dur=900,t0=performance.now();
+  const tick=now=>{
+    const p=Math.min((now-t0)/dur,1);
+    el.textContent=Math.round(from+(to-from)*p);
+    if(p<1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// ── TOAST ──
+function showToast(msg,type='success'){
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.classList.add('show'),20);
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),350);},3000);
+}
+
+// ── COIN FLY ──
+function animateCoinFly(){
+  const nav=document.getElementById('navCoin');
+  const rect=nav.getBoundingClientRect();
+  for(let i=0;i<6;i++){
+    const c=document.createElement('div');
+    c.className='coin-fly';
+    c.textContent='🪙';
+    const sx=window.innerWidth/2, sy=window.innerHeight/2;
+    c.style.cssText=`left:${sx}px;top:${sy}px;--tx:${rect.left+rect.width/2-sx}px;--ty:${rect.top+rect.height/2-sy}px;animation-delay:${i*70}ms;`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),900+i*70);
+  }
+}
+
+// ── SCROLL ANIMATIONS ──
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}
+  });
+},{threshold:0.12});
+document.querySelectorAll('.animate,.animate-left').forEach(el=>observer.observe(el));
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',()=>{
+  lucide.createIcons();
+  const coins=getCoins();
+  document.getElementById('coinCount').textContent=coins;
+  document.getElementById('walletBalance').textContent=coins;
+  WalletSystem.updateTier(coins);
+  updateRedeemCards(coins);
+  updateZoneCards();
+  renderLeaderboard();
+  updateCharts();
+  updateStats();
+});
+</script>
+</body>
+</html>
